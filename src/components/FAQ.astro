@@ -79,11 +79,11 @@ const faqSchema = {
           </summary>
           <div class="faq-answer">
             <p>{item.answer}</p>
-            {item.link && <a href={item.link.href} target="_blank" rel="noopener">{item.link.label} <span aria-hidden="true">↗</span></a>}
+            {item.link && <a href={item.link.href}>{item.link.label} <span aria-hidden="true">→</span></a>}
           </div>
         </details>
       ))}
-      <p class="faq-more">Still have a question? <a href="https://docs.foldergram.app/" target="_blank" rel="noopener">Explore the documentation</a> or <a href="https://github.com/foldergram/foldergram/issues" target="_blank" rel="noopener">visit GitHub</a>.</p>
+      <p class="faq-more">Still have a question? <a href="https://docs.foldergram.app/">Explore the documentation</a> or <a href="https://github.com/foldergram/foldergram/issues" target="_blank" rel="noopener">visit GitHub</a>.</p>
     </div>
   </div>
 </section>

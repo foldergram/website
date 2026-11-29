@@ -21,8 +21,11 @@ test('every website link has a valid destination and intended external host', as
   const oldDomains = links.filter(link => /foldergram\.github\.io|foldergram\.intentdeep\.com/.test(link.href));
   expect(oldDomains).toEqual([]);
   const external = links.filter(link => link.href.startsWith('https://'));
-  expect(external.filter(link => link.target !== '_blank')).toEqual([]);
-  expect(external.some(link => link.href === 'https://docs.foldergram.app/')).toBeTruthy();
+  const docs = external.filter(link => new URL(link.href).hostname === 'docs.foldergram.app');
+  expect(docs.length).toBeGreaterThan(0);
+  expect(docs.filter(link => link.target !== null)).toEqual([]);
+  expect(external.filter(link => new URL(link.href).hostname !== 'docs.foldergram.app' && link.target !== '_blank')).toEqual([]);
+  expect(docs.some(link => link.href === 'https://docs.foldergram.app/')).toBeTruthy();
   expect(external.some(link => link.href === 'https://demo.foldergram.app/')).toBeTruthy();
   expect(external.filter(link => link.href === 'https://discord.gg/XPMu6b2NjB')).toHaveLength(4);
   expect(external.filter(link => link.href === 'https://www.patreon.com/sajjadalis')).toHaveLength(3);

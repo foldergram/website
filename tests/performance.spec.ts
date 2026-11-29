@@ -89,6 +89,49 @@ test('website accents and primary actions use the shared indigo palette in both 
   }
 });
 
+test('story labels stay centered, evenly spaced and truncate without moving avatars', async ({page}) => {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto(url+'#demo');
+    await expect(page.locator('.ap-stories .ap-story')).toHaveCount(4);
+    await page.evaluate(()=>document.fonts.ready);
+    const rows = ['.vig-rings', '.ap-stories'];
+    for (const selector of rows) {
+      const row = page.locator(selector);
+      const geometry = () => row.evaluate(el => Array.from(el.querySelectorAll('.ap-story')).map(item => {
+        const r = item.getBoundingClientRect();
+        const ring = item.querySelector('.ring')!.getBoundingClientRect();
+        const label = item.querySelector('.ap-sname')!;
+        const style = getComputedStyle(label);
+        return {width:r.width, center:ring.x+ring.width/2, top:ring.y,
+          centered:Math.abs(r.x+r.width/2-ring.x-ring.width/2)<1,
+          weight:style.fontWeight, ellipsis:style.textOverflow,
+          singleLine:style.whiteSpace==='nowrap',
+          clipped:label.scrollWidth>label.clientWidth};
+      }));
+      const before = await geometry();
+      expect(before.every(item=>item.centered && item.weight==='400' && item.ellipsis==='ellipsis' && item.singleLine), selector+' '+width).toBe(true);
+      expect(before.every(item=>Math.abs(item.width-before[0].width)<1 && Math.abs(item.top-before[0].top)<1)).toBe(true);
+      const gaps=before.slice(1).map((item,i)=>item.center-before[i].center);
+      expect(gaps.every(gap=>Math.abs(gap-gaps[0])<1)).toBe(true);
+      if(selector==='.vig-rings') {
+        expect(before[0].clipped).toBe(true);
+        await expect(row.locator('.ap-sname').first()).toHaveText('Recent Batches');
+      }
+      const firstLabel=row.locator('.ap-sname').first();
+      const original=await firstLabel.textContent();
+      await firstLabel.evaluate(el=>el.textContent='A very long story title that must be truncated');
+      const after=await geometry();
+      expect(after[0].clipped).toBe(true);
+      expect(after.map(item=>item.center)).toEqual(before.map(item=>item.center));
+      await firstLabel.evaluate((el, name)=>el.textContent=name,original);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 test('story illustrations use optimized images while originals remain available', async ({page,request}) => {
   await page.goto(url);
   const images=page.locator('.vig-rings img');
