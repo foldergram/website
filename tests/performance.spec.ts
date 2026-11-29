@@ -72,6 +72,23 @@ test('primary CTA contrast meets WCAG AA in both themes and hover states', async
   }
 });
 
+test('website accents and primary actions use the shared indigo palette in both themes', async ({page}) => {
+  await page.goto(url);
+  for (const [theme, accent, secondary] of [
+    ['dark', 'rgb(129, 140, 248)', 'rgb(165, 180, 252)'],
+    ['light', 'rgb(79, 70, 229)', 'rgb(67, 56, 202)'],
+  ]) {
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    await expect(page.locator('.hero .btn.primary')).toHaveCSS('background-color', 'rgb(79, 70, 229)');
+    await expect(page.locator('#how .step-link').first()).toHaveCSS('color', accent);
+    await expect(page.locator('#how .sec-no')).toHaveCSS('color', accent);
+    await expect(page.locator('#immich .btn.primary')).toHaveCSS('background-color', 'rgb(79, 70, 229)');
+    await page.locator('.hero-immich-link').hover();
+    await expect(page.locator('.hero-immich-link')).toHaveCSS('color', secondary);
+    await page.mouse.move(0, 0);
+  }
+});
+
 test('story illustrations use optimized images while originals remain available', async ({page,request}) => {
   await page.goto(url);
   const images=page.locator('.vig-rings img');
