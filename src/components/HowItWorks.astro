@@ -19,6 +19,13 @@ import season from '../../public/demo-media/st-season-0.webp';
           <h3>Install Foldergram</h3>
           <p>Run Foldergram on your own hardware with Docker Compose. Download the provided Compose file, configure your gallery path, and start the container. The image includes everything needed for local photo and video processing.</p>
           <a class="step-link" href="https://docs.foldergram.app/installation">Follow the installation guide <span aria-hidden="true">→</span></a>
+          <div class="managed-hosting">
+            <p><strong>Prefer managed hosting?</strong> Deploy Foldergram in one click with InstaPods, without managing your own server.</p>
+            <a class="btn ghost small" href="https://app.instapods.com/dashboard/pods/create?app=foldergram&ref=foldergram" target="_blank" rel="sponsored noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9 6 6 0 0 1 11.5 2.1A4 4 0 0 1 19 18H7Z"/></svg>
+              Deploy on InstaPods <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
         <div class="s-vig">
           <div class="vig-source">
@@ -69,3 +76,12 @@ import season from '../../public/demo-media/st-season-0.webp';
     </div>
   </div>
 </section>
+
+<style>
+  .managed-hosting {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .managed-hosting p { margin-bottom: 0.75rem; }
+</style>
